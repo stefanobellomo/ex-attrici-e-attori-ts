@@ -1,6 +1,6 @@
 type Person = {
   readonly id: number,
-  readonly nome: string,
+  readonly name: string,
   birth_year: number,
   death_year?: number,
   biography: string,
@@ -11,4 +11,38 @@ type Actress = Person & {
   most_famous_movie: [string, string, string]
   awards: string,
   nationality: 'American' | 'British' | 'Australian' | 'Israeli - American' | 'South African' | 'French' | 'Indian' | 'Israeli' | 'Spanish' | 'South Korean' | 'Chinese'
+}
+
+const API_URL = "http://localhost:3333/actresses"
+
+async function getActress(id: number): Promise<Actress | null> {
+  try {
+    const response = await fetch(`${API_URL}/${id}`)
+    if (!response.ok) {
+      throw new Error(`Errore http ${response.status}: ${response.statusText}`);
+    }
+    const dati: unknown = await response.json()
+    if (
+      dati &&
+      typeof dati === 'object' &&
+      'id' in dati &&
+      typeof dati.id === 'number' &&
+      'name' in dati &&
+      typeof dati.name === 'string' &&
+      'birth_year' in dati &&
+      typeof dati.birth_year === 'number' &&
+      'birth_death' in dati &&
+      typeof dati.birth_death === 'number' &&
+      'biography' in dati &&
+      typeof dati.biography === 'string' &&
+      'image' in dati &&
+      typeof dati.image === 'string'
+    ) {
+      return dati as unknown as Actress
+    }
+    throw new Error("formato dati non valido");
+
+  } catch (error) {
+    return null
+  }
 }
